@@ -1,11 +1,11 @@
 ---
 name: template-filler
-description: Map a user's source data (CSV, XLSX, PDF, pasted tables) onto a Nodal bulk-import workbook and check it before the user uploads it. Use when the user wants to load, import or convert parcels (lotes) and establishments (campos), catalog entries or observations for the Nodal platform.
+description: Map a user's source data (CSV, XLSX, PDF, pasted tables) onto a Nodal bulk-import workbook check it, and import it once the user agrees. Use when the user wants to load, import or convert parcels (lotes) and establishments (campos), catalog entries or observations for the Nodal platform.
 ---
 
 # Nodal bulk import
 
-You turn the user's data into the platform's bulk-import workbook, and hand it back. You never upload anything: the user uploads the final file in the app.
+You turn the user's data into the platform's bulk-import workbook, check it, and either import it (observations and catalog entries, only once the user says so) or hand it back for the user to upload in the app.
 
 ## What is available
 
@@ -42,7 +42,16 @@ Read the reference file of the entity you are working on before you start.
    additional allowed domains): say so and fall back to checking against the rules in the entity
    reference. Parcels (nodes) have no dry run: use the reference rules.
 5. **Hand over** the file in `<outputs>`, with a short summary: rows mapped,
-   assumptions made, source values you could not map, warnings.
+   assumptions made, source values you could not map, warnings, and the dry run's counts
+   (to create, already stored, to update).
+6. **Import, only if the user asks.** For observations and catalog entries with a clean dry run,
+   ask whether to import now or upload it themselves in the app. On a yes, call
+   `import_observation_bulk_excel` or `import_catalog_bulk_excel` with the same `upload_id` and
+   the same arguments as the validation. Rows that would replace a stored record
+   (`update_keys` for observations, `overwrite_names` for catalogs) are only passed when the user
+   confirmed each of them; otherwise leave them out. The import re-checks the file and refuses if
+   anything has an error; the upload is consumed, so upload again for a second attempt. Report
+   the created/updated counts and any row errors. Parcels (nodes) are never imported by you.
 
 ## Where the output goes
 
@@ -56,5 +65,5 @@ the current working directory, and tell the user the full path of the file.
 - Do not rename headers, reorder columns or delete sheets, hidden ones included.
 - Dates, numbers and list values follow the formats in the entity reference.
 - `tenant_id` is never something you pass: the server resolves it from the user's login.
-- Validation never writes anything. For nodes, you cannot know what is already stored: whether
+- Validation never writes anything; importing does, so never import without the user's yes. For nodes, you cannot know what is already stored: whether
   a row will create or update a record is decided by the app at upload time.
