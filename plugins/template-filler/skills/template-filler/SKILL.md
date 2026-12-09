@@ -64,6 +64,7 @@ the current working directory, and tell the user the full path of the file.
 - Never invent a value to satisfy a required column; ask.
 - Do not rename headers, reorder columns or delete sheets, hidden ones included.
 - Dates, numbers and list values follow the formats in the entity reference.
+- Land use (`luluc`) rows carry a `conversion_id` label that chains rows of one piece of land or keeps pieces apart: read its section in `references/observations.md` before filling it.
 - `tenant_id` is never something you pass: the server resolves it from the user's login.
 - Validation never writes anything; importing does, so never import without the user's yes. For nodes, you cannot know what is already stored: whether
   a row will create or update a record is decided by the app at upload time.

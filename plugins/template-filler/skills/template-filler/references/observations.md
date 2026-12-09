@@ -77,6 +77,33 @@ The template is authoritative: tenants can change their schemas.
 - **Harvest `start_date`** may be left empty only for a perennial crop (the import uses the
   campaign start); otherwise the row is rejected, and a missing one is easy to overlook.
 
+## Land use: the `conversion_id` column ("Conversion")
+
+Every `luluc` row is one change of use on a piece of land. The `conversion_id` key says which
+rows are the successive history of the **same piece** and which are **different pieces**. It is a
+free label you choose, never a UUID.
+
+- **Same label** on rows of the same parcel (same `_establishment` and `_parcel`) = one chained
+  history, ordered by year. Each row must start from what the previous one ended in (its
+  `prev_category` is the previous `next_category`), the years must grow, and the area cannot go
+  up. Example: `2010 grassland -> cropland, 40 ha` and `2015 cropland -> forest, 15 ha` are one
+  piece: the same land, first ploughed, then reforested. Write both with `conversion_id` `norte`.
+- **Different labels** = independent pieces, each walked over its own area and added up. Example
+  (parcel LI27, 64 ha): `2018, forest -> perennial crop, 25 ha` and `2019, forest -> perennial
+  crop, 28.84 ha` are two clearings of different land, not a history: write `lote-a` on the first
+  and `lote-b` on the second. Chained as one, the 2019 clearing would be lost.
+- **Blank** = no label: the platform groups that row by its own rule (it chains rows that follow
+  each other, else keeps them apart). Leave it blank when you cannot tell; do not invent labels.
+
+How to decide from the user's data: two rows chain only if the second starts from the first's
+result, a later year, and the same or a smaller area. If both rows start from the same use (both
+from forest), they are different pieces. If you cannot tell, ask the user.
+
+The same label on different parcels does not mix them: a label only means something inside one
+parcel. A label that comes back from a validation or an export may be a UUID: leave it as it is.
+Warnings after a calculation (`luluc_conversion_inconsistent`, `luluc_area_exceeds_parcel`,
+`luluc_vegetation_zone_mismatch`) point at rows whose conversion needs a second look.
+
 ## What to check
 
 Errors: missing or unknown campo or lote (or a lote that is not in that campo), a date that does
