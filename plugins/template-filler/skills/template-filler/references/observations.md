@@ -8,8 +8,13 @@ dimension is the `dimension` option of `generate_observation_bulk_excel`.
 1. **Date format.** Pass `date_format` to the generate tool: `DD/MM/YYYY`, `MM/DD/YYYY` or
    `YYYY-MM-DD`. It is the one in the user's profile in the Nodal app, and a file whose dates do not
    match it is rejected at upload. If you do not know it, ask; do not guess.
-2. **Campaign.** The campaign (and, for land use, the parcels) is chosen in the app when the user
-   uploads. Tell them which campaign the rows belong to, so they pick the right one.
+2. **Campaign and parcels.** Look the ids up instead of asking the user for them: call
+   `list_campaigns` (filter by `is_closed` or `context_type`) and pass the chosen campaign's `id` as
+   `context_id` to the validate and import tools. Several producers can have a campaign with the
+   same name: show the user each one's `owner_path` and let them pick; never guess. For
+   dimensions without per-row campo and lote columns (land use), call `list_nodes` (producer, then campo, then
+   lote, narrowing each step with `parent_id` or `name`), and pass the chosen ids as `node_ids`.
+   If a result says `truncated`, narrow the filters and call again.
 
 ## Fields
 
