@@ -18,8 +18,8 @@ You turn the user's data into the platform's bulk-import workbook, check it, and
 Order of dependencies: nodes first, then catalog entries, then observations (they refer to
 parcels and to catalog names). Observations also need the user's
 date format and a campaign: ask the date format before generating, and look the campaign
-(and, where needed, the parcels) up with `list_campaigns` and `list_nodes`
-(see the reference).
+(and, where needed, the parcels) up with `list_campaigns` and `list_nodes`, or open a new one
+with `create_campaign` after the user agrees (see the reference).
 
 Read the reference file of the entity you are working on before you start.
 

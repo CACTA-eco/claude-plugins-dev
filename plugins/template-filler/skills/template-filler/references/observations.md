@@ -15,15 +15,21 @@ dimension is the `dimension` option of `generate_observation_bulk_excel`.
    dimensions without per-row campo and lote columns (land use), call `list_nodes` (producer, then campo, then
    lote, narrowing each step with `parent_id` or `name`), and pass the chosen ids as `node_ids`.
    If a result says `truncated`, narrow the filters and call again.
+   **No campaign yet?** Offer to create it with `create_campaign(name, node_id, start_date,
+   end_date)` (`node_id` from `list_nodes`, dates `YYYY-MM-DD`). It uses one licence credit when
+   the season is current (a past one is free): tell the user the name, owner, dates and that cost,
+   and create it only on their yes. Check `list_campaigns` first; a duplicate is refused.
 
 ## Fields
 
 The template lists each field's key, type, flags and allowed values. Headers equal the field
 keys unless a locale was given; `rows.json` always uses the keys.
 
-Rows go in `rows.json` as a list of objects, or, for `harvest`, as `{"Data": [...],
-"Perennial crops": [...], "Cover crops": [...]}` (both companion sheets are part of the harvest
-file; the exact sheet names are in the template). Besides the schema fields, every
+Rows go to the generate tool's `rows` keyed by **sheet key**, never by the sheet's title:
+`{"<dimension>": [...]}`, and for `harvest` `{"harvest": [...], "harvest_perennial": [...],
+"cover_crop": [...]}` (both companion sheets are part of the harvest file). Any other key is
+refused. Perennial crops (vines, olives, fruit trees...) are rows of `harvest_perennial`, not of
+`harvest`. Besides the schema fields, every
 dimension in the first table below, and the harvest companion sheets, has two parcel columns:
 
 | Key | Meaning |
@@ -55,7 +61,7 @@ blank: the row then applies to the whole campo.
 | `harvest` | crop, yield_rate, yield_rate_unit, start_date | none | you write it | none | `start_date`, `harvest_date` |
 | `harvest`, "Cover crops" sheet | cover_crop | none | n/a | none | `sowing_date`, `termination_date` |
 | `seed_use` | seed, rate_unit | `seed` (seed) | you write it | none | none |
-| `harvest`, "Perennial crops" sheet | crop, yield_rate, yield_rate_unit | none | you write it | none | `harvest_date` |
+| `harvest`, `harvest_perennial` sheet | crop, yield_rate, yield_rate_unit | none | you write it | none | `harvest_date` |
 | `luluc` | year, prev/next land type, prev/next category | none | n/a | none | none |
 | `irrigation_season` | irrigation_method, irrigation_water_source, amount, amount_unit, frequency | none | optional `crop` | none | `from_date`, `to_date` |
 | `electricity_use` | electricity_source, amount, amount_unit | none | optional `crop` | none | `date` |
