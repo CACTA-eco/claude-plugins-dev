@@ -4,13 +4,15 @@ One row per catalog entry (a product, machine or input the tenant uses). Observa
 these entries by name, so load them before the observations that use them.
 
 Supported types are the `catalog_type` options of `generate_catalog_bulk_excel`. Fuel and
-packaging are managed by the platform; recipes, perennial crops and soil tests have no
-spreadsheet form.
+packaging are managed by the platform; recipes have no spreadsheet form. Perennial crops
+(`perennial_crop`: base crop, planting year, density and coefficients) are a catalog type like the
+others; which lotes they are planted on is the `perennial_planting` observation, loaded after
+the library. Soil analyses have their own tools, see `references/soil-tests.md`.
 
 ## Fields
 
 Read them from the template rather than from here: the type's fields differ and tenants can
-customise them. Headers are the field keys, so `rows.json` uses the same names. Each field's type,
+customise them. Headers are the field keys unless you pass a `locale`, and `rows.json` always uses the keys. A file downloaded from the app (headers in Spanish, English or German) is read as it is by the validate and import tools: do not rename its columns. Each field's type,
 flags and allowed values are in the template's `_meta` sheet.
 
 Every row needs a `name`. The rest follow these rules:

@@ -5,7 +5,7 @@ description: Map a user's source data (CSV, XLSX, PDF, pasted tables) onto a Nod
 
 # Nodal bulk import
 
-You turn the user's data into the platform's bulk-import workbook, check it, and either import it (observations and catalog entries, only once the user says so) or hand it back for the user to upload in the app.
+You turn the user's data into the platform's bulk-import workbook, check it, and either import it (only once the user says so) or hand it back for the user to upload in the app.
 
 ## What is available
 
@@ -14,8 +14,9 @@ You turn the user's data into the platform's bulk-import workbook, check it, and
 | Parcels and establishments (nodes) | `generate_node_bulk_excel` | `references/nodes.md` |
 | Catalog entries | `generate_catalog_bulk_excel` | `references/catalogs.md` |
 | Observations | `generate_observation_bulk_excel` | `references/observations.md` |
+| Soil analyses (library) | `generate_soil_test_bulk_excel` | `references/soil-tests.md` |
 
-Order of dependencies: nodes first, then catalog entries, then observations (they refer to
+Order of dependencies: nodes first, then catalog entries (and soil analyses, which also need the lotes), then observations (they refer to
 parcels and to catalog names). Observations also need the user's
 date format and a campaign: ask the date format before generating, and look the campaign
 (and, where needed, the parcels) up with `list_campaigns` and `list_nodes`, or open a new one
@@ -42,7 +43,7 @@ Read the reference file of the entity you are working on before you start.
    regenerate and validate again; mention warnings to the user. If the upload fails, the
    organization's network may block the link's domain (Settings > Capabilities > code execution >
    additional allowed domains): say so and fall back to checking against the rules in the entity
-   reference. Parcels (nodes) have no dry run: use the reference rules.
+   reference. Parcels (nodes) have no dry run: use the reference rules, and show the user the rows before importing.
 5. **Hand over** the file in `<outputs>`, with a short summary: rows mapped,
    assumptions made, source values you could not map, warnings, and the dry run's counts
    (to create, already stored, to update).
@@ -53,7 +54,7 @@ Read the reference file of the entity you are working on before you start.
    (`update_keys` for observations, `overwrite_names` for catalogs) are only passed when the user
    confirmed each of them; otherwise leave them out. The import re-checks the file and refuses if
    anything has an error; the upload is consumed, so upload again for a second attempt. Report
-   the created/updated counts and any row errors. Parcels (nodes) are never imported by you.
+   the created/updated counts and any row errors. Parcels are imported with `import_node_bulk_excel`, only after the user agreed to the rows you showed them.
 
 ## Where the output goes
 
