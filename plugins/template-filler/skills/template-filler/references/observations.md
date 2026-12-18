@@ -18,7 +18,8 @@ dimension is the `dimension` option of `generate_observation_bulk_excel`.
    **No campaign yet?** Offer to create it with `create_campaign(name, node_id, start_date,
    end_date)` (`node_id` from `list_nodes`, dates `YYYY-MM-DD`). It uses one licence credit when
    the season is current (a past one is free): tell the user the name, owner, dates and that cost,
-   and create it only on their yes. Check `list_campaigns` first; a duplicate is refused.
+   and create it only on their yes. Check `list_campaigns` first: a second campaign with the same name is not refused and
+   uses another credit.
 
 ## Fields
 
