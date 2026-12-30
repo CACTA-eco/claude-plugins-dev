@@ -32,8 +32,9 @@ You cannot tell whether a parcel or campo already exists.
 There is no dry run, and rows are saved one by one: a bad row is reported in `errors` while the
 rest are written. So check the file against the rules above, show the user what you will load
 and ask. Then `request_upload_url`, upload the file, and call `import_node_bulk_excel(upload_id,
-organisation_id)`; get `organisation_id` from `list_nodes(node_type="organisation")`. Campos
-that do not exist are created under it. A lote that already exists under that campo (same name,
+organisation_id)`; get `organisation_id` from `list_nodes(node_type="organisation")`. If the
+producer does not exist yet, create it with `create_organisation(name)` after the user agrees
+(a producer account can have only one). Campos that do not exist are created under it. A lote that already exists under that campo (same name,
 ignoring case) is **updated** with the file's `area_ha`, `lat` and `lon`, so re-importing a
 corrected file is how to fix an area or a coordinate. Polygons (KMZ) cannot be loaded this way:
 the user does it in the app. Slope and LS are not estimated here; the app fills them later.
